@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>MODEL TRAINING</span>
+      <h2 class="mt-2 mb-1">Existing vs Proposed Algorithms</h2>
+      <p class="mb-0">Train five models and compare Accuracy, Precision, Recall and F1-score.</p>
+    </div>
+    <form method="post" id="trainForm">
+      <button type="submit" class="btn btn-primary btn-lg px-4" id="trainSubmitBtn">
+        <span class="btn-label">Train / Retrain Models</span>
+        <span class="btn-spinner d-none">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Training 5 models...
+        </span>
+      </button>
+    </form>
+  </div>
+
+  {% if metrics %}
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">Performance Comparison</h5>
+            <span class="badge bg-light text-secondary border">5 Classifiers</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th class="text-end">Accuracy</th>
+                  <th class="text-end">Precision</th>
+                  <th class="text-end">Recall</th>
+                  <th class="text-end">F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for name, m in metrics.results.items() %}
+                  <tr class="{% if name == metrics.best_model %}best-row{% endif %}">
+                    <td>
+                      {{ name }}
+                      {% if name == metrics.best_model %}
+                        <span class="badge risk-low ms-1">★ Best</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end tabular-nums">{{ m.accuracy }}%</td>
+                    <td class="text-end tabular-nums">{{ m.precision }}%</td>
+                    <td class="text-end tabular-nums">{{ m.recall }}%</td>
+                    <td class="text-end tabular-nums">{{ m.f1 }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <h5 class="fw-bold mb-3">Best Model</h5>
+          <div class="best-model d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>{{ metrics.best_model }}</span>
+            <span class="tabular-nums">{{ metrics.results[metrics.best_model].accuracy }}%</span>
+          </div>
+          <p class="mb-0 text-muted small tabular-nums">
+            Training rows: <strong class="text-dark">{{ "{:,}".format(metrics.train_rows|int) }}</strong><br>
+            Testing rows: <strong class="text-dark">{{ "{:,}".format(metrics.test_rows|int) }}</strong>
+          </p>
+          <hr class="my-3 border-secondary-subtle">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Confusion Matrix</h6>
+            <small class="text-muted">Actual ↓ / Predicted →</small>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm matrix mb-0">
+              <thead>
+                <tr>
+                  <th></th>
+                  {% for l in metrics.labels %}
+                    <th>{{ l }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in metrics.confusion_matrix %}
+                  {% set row_idx = loop.index0 %}
+                  <tr>
+                    <th>{{ metrics.labels[row_idx] }}</th>
+                    {% for v in row %}
+                      <td class="tabular-nums {% if loop.index0 == row_idx %}matrix-diag{% endif %}">{{ "{:,}".format(v|int) }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">Accuracy Comparison (%)</h5>
+        <div class="d-flex align-items-center gap-3 small text-muted">
+          <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:3px;background:#cbd5e1;display:inline-block;"></span> Baseline</span>
+          <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:3px;background:#0f766e;display:inline-block;"></span> Best Model</span>
+        </div>
+      </div>
+      <div class="position-relative w-100" style="height: 300px;">
+        <canvas id="accuracyChart"></canvas>
+      </div>
+    </div>
+  {% else %}
+    <div class="panel text-center py-5">
+      <p class="text-muted mb-0">No trained models yet. Click <strong>Train / Retrain Models</strong> above to run the 5-classifier pipeline.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('trainForm');
+  const btn = document.getElementById('trainSubmitBtn');
+  if (form && btn) {
+    form.addEventListener('submit', () => {
+      btn.disabled = true;
+      const label = btn.querySelector('.btn-label');
+      const spinner = btn.querySelector('.btn-spinner');
+      if (label) label.classList.add('d-none');
+      if (spinner) spinner.classList.remove('d-none');
+    });
+  }
+
+  {% if metrics %}
+  const labels = {{ metrics.results.keys()|list|tojson }};
+  const acc = {{ metrics.results.values()|map(attribute='accuracy')|list|tojson }};
+  const bestModel = {{ metrics.best_model|tojson }};
+  const colors = labels.map(l => l === bestModel ? '#0f766e' : '#cbd5e1');
+  const isMobile = window.innerWidth < 576;
+  const shortLabels = labels.map(l => {
+    if (!isMobile) return l;
+    if (l.includes('Logistic')) return 'LogReg';
+    if (l.includes('Decision')) return 'DecTree';
+    if (l.includes('Gradient')) return 'GradBoost';
+    if (l.includes('Random')) return 'RandForest';
+    return l;
+  });
+
+  const ctx = document.getElementById('accuracyChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: shortLabels,
+        datasets: [{
+          label: 'Accuracy %',
+          data: acc,
+          backgroundColor: colors,
+          borderRadius: 8,
+          maxBarThickness: 56
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => labels[items[0].dataIndex],
+              label: (item) => `Accuracy: ${item.parsed.y}%`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: false,
+            min: 60,
+            max: 100,
+            ticks: { callback: (v) => v + '%' }
+          }
+        }
+      }
+    });
+  }
+  {% endif %}
+});
+</script>
+{% endblock %}

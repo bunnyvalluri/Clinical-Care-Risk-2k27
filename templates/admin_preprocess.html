@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>PREPROCESSING</span>
+      <h2 class="mt-2 mb-1">Data Cleaning Summary</h2>
+      <p class="mb-0">The cleaned dataset is now active for training.</p>
+    </div>
+    <span class="badge risk-low px-3 py-2">Ready for Training</span>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+      <div class="metric">
+        <span>Original Rows</span>
+        <b class="tabular-nums">{{ "{:,}".format(stats.before|int) }}</b>
+        <small class="text-muted d-block mt-1">Raw Input</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="metric">
+        <span>Clean Rows</span>
+        <b class="tabular-nums">{{ "{:,}".format(stats.after|int) }}</b>
+        <small class="text-muted d-block mt-1">Post-Cleaning</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="metric">
+        <span>Missing Values</span>
+        <b class="tabular-nums {{ 'text-success' if stats.missing_before == 0 else 'text-warning' }}">{{ "{:,}".format(stats.missing_before|int) }}</b>
+        <small class="text-muted d-block mt-1">Detected Pre-Clean</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="metric">
+        <span>Duplicates Removed</span>
+        <b class="tabular-nums {{ 'text-success' if stats.duplicates_removed == 0 else 'text-warning' }}">{{ "{:,}".format(stats.duplicates_removed|int) }}</b>
+        <small class="text-muted d-block mt-1">Deduplicated</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="metric">
+        <span>80% Train</span>
+        <b class="tabular-nums">{{ "{:,}".format(stats.train|int) }}</b>
+        <small class="text-muted d-block mt-1">Stratified Split</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="metric">
+        <span>20% Test</span>
+        <b class="tabular-nums">{{ "{:,}".format(stats.test|int) }}</b>
+        <small class="text-muted d-block mt-1">Stratified Split</small>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="metric">
+        <span>Input Features</span>
+        <b class="tabular-nums">{{ "{:,}".format(stats.features|int) }}</b>
+        <small class="text-muted d-block mt-1">Excluding Target</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 class="fw-bold mb-0">Preprocessing Steps</h5>
+      <span class="badge bg-light text-secondary border">6 Pipeline Operations</span>
+    </div>
+
+    <div class="list-group list-group-flush">
+      {% set steps = [
+        ('1', 'Remove duplicate records', 'pandas'),
+        ('2', 'Drop invalid rows missing critical numeric/target values', 'pandas'),
+        ('3', 'Fill categorical missing values using mode', 'pandas'),
+        ('4', 'Standardize numeric features inside the ML pipeline', 'StandardScaler'),
+        ('5', 'One-hot encode categorical features', 'OneHotEncoder'),
+        ('6', 'Use stratified 80/20 train-test split during training', 'scikit-learn')
+      ] %}
+      {% for num, label, tool in steps %}
+        <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-3 border-secondary-subtle">
+          <div class="d-flex align-items-center gap-3">
+            <span class="step-num mb-0 flex-shrink-0" style="width:30px;height:30px;font-size:.8rem;">{{ num }}</span>
+            <span class="text-dark fw-medium">{{ label }}</span>
+          </div>
+          <span class="badge bg-light text-secondary border flex-shrink-0">{{ tool }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center gap-3 mt-4 flex-wrap">
+    <a href="{{ url_for('admin_dataset') }}" class="btn btn-outline-hero px-4">← Back to Dataset</a>
+    <a href="{{ url_for('admin_features') }}" class="btn btn-primary px-4">Proceed to Features →</a>
+  </div>
+</div>
+{% endblock %}

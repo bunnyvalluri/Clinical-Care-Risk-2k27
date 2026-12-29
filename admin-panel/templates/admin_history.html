@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>PREDICTION AUDIT</span>
+      <div class="d-flex align-items-center gap-2 mt-2 mb-1 flex-wrap">
+        <h2 class="mb-0">All Prediction History</h2>
+        <span class="badge bg-light text-secondary border tabular-nums">{{ rows|length }} Recent Records</span>
+      </div>
+      <p class="mb-0">Audit log of single-patient and bulk CSV risk predictions across all users.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    {% if rows %}
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-lg-5">
+          <input
+            type="search"
+            id="historySearch"
+            class="form-control text-dark"
+            style="border-radius: 10px;"
+            placeholder="Search user or patient"
+            aria-label="Search prediction history"
+          >
+        </div>
+        <div class="col-6 col-lg-2">
+          <select id="riskFilter" class="form-select" style="border-radius: 10px;" aria-label="Filter by risk level">
+            <option value="">All Risks</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-2">
+          <select id="modeFilter" class="form-select" style="border-radius: 10px;" aria-label="Filter by mode">
+            <option value="">All Modes</option>
+            <option value="single">Single</option>
+            <option value="bulk">Bulk</option>
+          </select>
+        </div>
+        <div class="col-12 col-lg-3 d-flex justify-content-between justify-content-lg-end align-items-center gap-2">
+          <button type="button" id="resetHistoryFilters" class="btn btn-sm btn-outline-secondary d-none">Reset</button>
+          <small class="text-muted tabular-nums" id="historyCountLabel">Showing {{ "{:,}".format(rows|length) }} of {{ "{:,}".format(rows|length) }} records</small>
+        </div>
+      </div>
+
+      <div class="table-responsive d-none d-md-block">
+        <table class="table mb-0" id="historyTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Patient</th>
+              <th>Mode</th>
+              <th>Risk</th>
+              <th>Confidence</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              {% set risk_lower = (r.risk_level or '')|lower %}
+              {% set mode_lower = (r.mode or '')|lower %}
+              <tr
+                class="history-row"
+                data-search="{{ (r.name ~ ' ' ~ r.email ~ ' ' ~ r.patient_ref)|lower }}"
+                data-risk="{{ risk_lower }}"
+                data-mode="{{ mode_lower }}"
+              >
+                <td class="text-muted tabular-nums">#{{ r.id }}</td>
+                <td>
+                  <div class="fw-semibold text-dark">{{ r.name }}</div>
+                  <small class="text-muted">{{ r.email }}</small>
+                </td>
+                <td class="tabular-nums">{{ r.patient_ref }}</td>
+                <td>
+                  {% if mode_lower == 'single' %}
+                    <span class="badge" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;">Single</span>
+                  {% else %}
+                    <span class="badge bg-light text-secondary border">Bulk</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge risk-{{ risk_lower }}">{{ r.risk_level }}</span>
+                </td>
+                <td class="tabular-nums">{{ "%.2f"|format(r.confidence|float) }}%</td>
+                <td class="text-muted tabular-nums">{{ (r.created_at or '')|replace('T', ' ') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-md-none d-flex flex-column gap-3" id="historyMobileList">
+        {% for r in rows %}
+          {% set risk_lower = (r.risk_level or '')|lower %}
+          {% set mode_lower = (r.mode or '')|lower %}
+          <div
+            class="p-3 rounded-3 border bg-white shadow-sm history-card-item"
+            data-search="{{ (r.name ~ ' ' ~ r.email ~ ' ' ~ r.patient_ref)|lower }}"
+            data-risk="{{ risk_lower }}"
+            data-mode="{{ mode_lower }}"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small tabular-nums">#{{ r.id }}</span>
+                <strong class="text-dark tabular-nums">{{ r.patient_ref }}</strong>
+              </div>
+              <span class="badge risk-{{ risk_lower }}">{{ r.risk_level }}</span>
+            </div>
+            <div class="small text-dark fw-semibold text-truncate">{{ r.name }}</div>
+            <div class="small text-muted text-truncate mb-2">{{ r.email }}</div>
+            <div class="d-flex justify-content-between align-items-center small text-muted flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                {% if mode_lower == 'single' %}
+                  <span class="badge" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;">Single</span>
+                {% else %}
+                  <span class="badge bg-white text-secondary border">Bulk</span>
+                {% endif %}
+                <span class="tabular-nums fw-semibold text-dark">{{ "%.2f"|format(r.confidence|float) }}%</span>
+              </div>
+              <span class="tabular-nums">{{ (r.created_at or '')|replace('T', ' ') }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center py-4 text-muted d-none" id="noHistoryMatch">
+        No matching prediction records found.
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        No predictions recorded yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

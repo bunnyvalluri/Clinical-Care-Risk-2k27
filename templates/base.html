@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'CARERISK AI — Clinical Decision Support System' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top app-nav" id="mainNav" aria-label="Primary Navigation">
+      <div class="container">
+        <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" href="{{ url_for('index') }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>CARE<span class="brand-accent">RISK</span> AI</span>
+        </a>
+        <button class="navbar-toggler d-none border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="primaryNav" class="collapse navbar-collapse d-none d-lg-flex">
+          <ul class="navbar-nav ms-auto align-items-lg-center pt-3 pb-2 pt-lg-0 pb-lg-0 gap-1 gap-lg-3">
+            {% if session.get('admin') %}
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %} href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_dataset' %}active{% endif %}" {% if request.endpoint == 'admin_dataset' %}aria-current="page"{% endif %} href="{{ url_for('admin_dataset') }}">Dataset</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_preprocess' %}active{% endif %}" {% if request.endpoint == 'admin_preprocess' %}aria-current="page"{% endif %} href="{{ url_for('admin_preprocess') }}">Preprocess</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_train' %}active{% endif %}" {% if request.endpoint == 'admin_train' %}aria-current="page"{% endif %} href="{{ url_for('admin_train') }}">Train</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}" {% if request.endpoint == 'admin_users' %}aria-current="page"{% endif %} href="{{ url_for('admin_users') }}">Users</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_history' %}active{% endif %}" {% if request.endpoint == 'admin_history' %}aria-current="page"{% endif %} href="{{ url_for('admin_history') }}">History</a></li>
+              <li class="nav-item mt-2 pt-2 border-top border-light border-opacity-10 border-lg-0 mt-lg-0 pt-lg-0"><button type="button" class="btn btn-nav-cta w-100 w-lg-auto ms-lg-1" data-bs-toggle="modal" data-bs-target="#adminLogoutModal">Logout</button></li>
+            {% elif session.get('user_id') %}
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'user_dashboard' %}active{% endif %}" {% if request.endpoint == 'user_dashboard' %}aria-current="page"{% endif %} href="{{ url_for('user_dashboard') }}">Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'predict_single' %}active{% endif %}" {% if request.endpoint == 'predict_single' %}aria-current="page"{% endif %} href="{{ url_for('predict_single') }}">Single Predict</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'bulk_predict' %}active{% endif %}" {% if request.endpoint == 'bulk_predict' %}aria-current="page"{% endif %} href="{{ url_for('bulk_predict') }}">Bulk Predict</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'user_history' %}active{% endif %}" {% if request.endpoint == 'user_history' %}aria-current="page"{% endif %} href="{{ url_for('user_history') }}">History</a></li>
+              <li class="nav-item mt-2 pt-2 border-top border-light border-opacity-10 border-lg-0 mt-lg-0 pt-lg-0"><button type="button" class="btn btn-nav-cta w-100 w-lg-auto ms-lg-1" data-bs-toggle="modal" data-bs-target="#userLogoutModal">Logout</button></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link nav-anchor" data-section="workflow" href="{{ url_for('index') }}#workflow">Workflow</a></li>
+              <li class="nav-item"><a class="nav-link nav-anchor" data-section="features" href="{{ url_for('index') }}#features">Models</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'login' %}active{% endif %}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %} href="{{ url_for('login') }}">User Login</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.endpoint == 'register' %}active{% endif %}" {% if request.endpoint == 'register' %}aria-current="page"{% endif %} href="{{ url_for('register') }}">Register</a></li>
+              <li class="nav-item mt-2 pt-2 border-top border-light border-opacity-10 border-lg-0 mt-lg-0 pt-lg-0"><a class="btn btn-nav-cta w-100 w-lg-auto ms-lg-1" href="{{ url_for('admin_login') }}">Admin</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flex-grow-1 main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container pt-3">
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer mt-auto">
+    <div class="container">
+      <div class="row align-items-center gy-3">
+        <div class="col-lg-4 d-flex align-items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span class="fw-bold text-dark">CARE<span class="brand-accent">RISK</span> AI</span>
+        </div>
+        <div class="col-lg-8 text-lg-end">
+          <div class="footer-links mb-2">
+            {% if session.get('admin') %}
+              <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('admin_dataset') }}">Dataset</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('admin_history') }}">History</a>
+            {% elif session.get('user_id') %}
+              <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('predict_single') }}">Single Predict</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('user_history') }}">History</a>
+            {% else %}
+              <a href="{{ url_for('login') }}">User Login</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('register') }}">Register</a>
+              <span class="mx-2 opacity-50">·</span>
+              <a href="{{ url_for('admin_login') }}">Admin</a>
+            {% endif %}
+          </div>
+          <p class="mb-0 footer-disclaimer">
+            <strong>Academic Clinical Decision Support Demo</strong> · Predictions are for educational use only and must not replace qualified clinical judgment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile Navigation">
+    {% if session.get('admin') %}
+      <a class="bottom-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %} href="{{ url_for('admin_dashboard') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'admin_dataset' %}active{% endif %}" {% if request.endpoint == 'admin_dataset' %}aria-current="page"{% endif %} href="{{ url_for('admin_dataset') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span>Dataset</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'admin_train' %}active{% endif %}" {% if request.endpoint == 'admin_train' %}aria-current="page"{% endif %} href="{{ url_for('admin_train') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Train</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'admin_history' %}active{% endif %}" {% if request.endpoint == 'admin_history' %}aria-current="page"{% endif %} href="{{ url_for('admin_history') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span>
+      </a>
+      <button type="button" class="bottom-nav-item border-0 bg-transparent {% if request.endpoint in ['admin_preprocess', 'admin_users'] %}active{% endif %}" data-bs-toggle="offcanvas" data-bs-target="#adminMoreSheet" aria-controls="adminMoreSheet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        <span>More</span>
+      </button>
+    {% elif session.get('user_id') %}
+      <a class="bottom-nav-item {% if request.endpoint == 'user_dashboard' %}active{% endif %}" {% if request.endpoint == 'user_dashboard' %}aria-current="page"{% endif %} href="{{ url_for('user_dashboard') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'predict_single' %}active{% endif %}" {% if request.endpoint == 'predict_single' %}aria-current="page"{% endif %} href="{{ url_for('predict_single') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Predict</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'bulk_predict' %}active{% endif %}" {% if request.endpoint == 'bulk_predict' %}aria-current="page"{% endif %} href="{{ url_for('bulk_predict') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Bulk</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'user_history' %}active{% endif %}" {% if request.endpoint == 'user_history' %}aria-current="page"{% endif %} href="{{ url_for('user_history') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span>
+      </a>
+      <button type="button" class="bottom-nav-item border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#userLogoutModal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Logout</span>
+      </button>
+    {% else %}
+      <a class="bottom-nav-item {% if request.endpoint == 'index' %}active{% endif %}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %} href="{{ url_for('index') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="bottom-nav-item" href="{{ url_for('index') }}#workflow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Workflow</span>
+      </a>
+      <a class="bottom-nav-item" href="{{ url_for('index') }}#features">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Models</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'login' %}active{% endif %}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %} href="{{ url_for('login') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Login</span>
+      </a>
+      <a class="bottom-nav-item {% if request.endpoint == 'admin_login' %}active{% endif %}" {% if request.endpoint == 'admin_login' %}aria-current="page"{% endif %} href="{{ url_for('admin_login') }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Admin</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  {% if session.get('admin') %}
+  <div class="offcanvas offcanvas-bottom glass-bottom-sheet d-lg-none" tabindex="-1" id="adminMoreSheet" aria-labelledby="adminMoreLabel">
+    <div class="d-flex justify-content-center pt-2 pb-1">
+      <span class="sheet-handle" aria-hidden="true"></span>
+    </div>
+    <div class="offcanvas-header pt-1 pb-2">
+      <h6 class="offcanvas-title fw-bold text-dark" id="adminMoreLabel">Admin Menu</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body pt-1 pb-4">
+      <div class="d-flex flex-column gap-2">
+        <a class="sheet-link {% if request.endpoint == 'admin_preprocess' %}active{% endif %}" href="{{ url_for('admin_preprocess') }}">
+          <span>Preprocess</span>
+        </a>
+        <a class="sheet-link {% if request.endpoint == 'admin_users' %}active{% endif %}" href="{{ url_for('admin_users') }}">
+          <span>Users</span>
+        </a>
+      </div>
+      <hr class="my-3 border-secondary-subtle">
+      <button type="button" id="mobileAdminLogoutBtn" class="btn btn-primary w-100 py-2.5" style="min-height:46px;border-radius:12px;">Logout</button>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if session.get('admin') %}
+  <div class="modal fade" id="adminLogoutModal" tabindex="-1" aria-labelledby="adminLogoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+      <div class="modal-content logout-modal-content">
+        <h2 id="adminLogoutModalLabel" class="h5 fw-bold text-dark mb-2">Sign out of Admin Portal?</h2>
+        <p class="text-secondary mb-4" style="font-size: 0.95rem; line-height: 1.55;">
+          You will need to sign in again to access the ML workflow and saved settings.
+        </p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+          <a href="{{ url_for('admin_logout') }}" class="btn btn-modal-signout">Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% elif session.get('user_id') %}
+  <div class="modal fade" id="userLogoutModal" tabindex="-1" aria-labelledby="userLogoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+      <div class="modal-content logout-modal-content">
+        <h2 id="userLogoutModalLabel" class="h5 fw-bold text-dark mb-2">Sign out of User Portal?</h2>
+        <p class="text-secondary mb-4" style="font-size: 0.95rem; line-height: 1.55;">
+          You will need to sign in again to access patient risk predictions and history.
+        </p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+          <a href="{{ url_for('logout') }}" class="btn btn-modal-signout">Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

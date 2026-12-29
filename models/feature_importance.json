@@ -1,0 +1,54 @@
+[
+  {
+    "feature": "family_history",
+    "score": 0.0701
+  },
+  {
+    "feature": "glucose",
+    "score": 0.0558
+  },
+  {
+    "feature": "smoking",
+    "score": 0.0543
+  },
+  {
+    "feature": "bmi",
+    "score": 0.0533
+  },
+  {
+    "feature": "systolic_bp",
+    "score": 0.0436
+  },
+  {
+    "feature": "physical_activity",
+    "score": 0.0426
+  },
+  {
+    "feature": "diastolic_bp",
+    "score": 0.0392
+  },
+  {
+    "feature": "age",
+    "score": 0.0293
+  },
+  {
+    "feature": "diabetes_history",
+    "score": 0.029
+  },
+  {
+    "feature": "cholesterol",
+    "score": 0.0233
+  },
+  {
+    "feature": "symptom_score",
+    "score": 0.013
+  },
+  {
+    "feature": "gender",
+    "score": 0.003
+  },
+  {
+    "feature": "heart_rate",
+    "score": 0.0028
+  }
+]

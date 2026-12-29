@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+database/instance/*.db
+instance/*.db
+*.sqlite3
+backend/outputs/*.csv
+outputs/*.csv
+.DS_Store
+Thumbs.db

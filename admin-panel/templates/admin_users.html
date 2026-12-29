@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>USER MANAGEMENT</span>
+      <div class="d-flex align-items-center gap-2 mt-2 mb-1 flex-wrap">
+        <h2 class="mb-0">Registered Users</h2>
+        <span class="badge bg-light text-secondary border tabular-nums">
+          {{ users|length }} {{ 'User' if users|length == 1 else 'Users' }}
+        </span>
+      </div>
+      <p class="mb-0">Directory of healthcare and academic accounts with prediction portal access.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    {% if users %}
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-3 flex-wrap">
+        <div class="input-group" style="max-width: 340px;">
+          <span class="input-group-text bg-white border-end-0 text-muted" style="border-color:#cfd9eb;border-top-left-radius:10px;border-bottom-left-radius:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input
+            type="search"
+            id="userSearch"
+            class="form-control border-start-0"
+            style="border-top-right-radius:10px;border-bottom-right-radius:10px;"
+            placeholder="Search by name or email..."
+            aria-label="Search registered users"
+          >
+        </div>
+        <small class="text-muted tabular-nums" id="userCountLabel">Showing {{ users|length }} of {{ users|length }} users</small>
+      </div>
+
+      <div class="table-responsive d-none d-md-block">
+        <table class="table mb-0" id="usersTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr class="user-row" data-search="{{ (u.name ~ ' ' ~ u.email)|lower }}">
+                <td class="text-muted tabular-nums">#{{ u.id }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0" style="width:30px;height:30px;font-size:.8rem;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;">
+                      {{ (u.name or '?')[0]|upper }}
+                    </span>
+                    <span class="fw-semibold text-dark">{{ u.name }}</span>
+                  </div>
+                </td>
+                <td class="text-muted">{{ u.email }}</td>
+                <td class="text-muted tabular-nums">{{ (u.created_at or '')|replace('T', ' ') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-md-none d-flex flex-column gap-3" id="usersMobileList">
+        {% for u in users %}
+          <div class="p-3 rounded-3 border bg-light user-card-item" data-search="{{ (u.name ~ ' ' ~ u.email)|lower }}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0" style="width:30px;height:30px;font-size:.8rem;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;">
+                  {{ (u.name or '?')[0]|upper }}
+                </span>
+                <span class="fw-semibold text-dark">{{ u.name }}</span>
+              </div>
+              <span class="badge bg-white text-secondary border tabular-nums">#{{ u.id }}</span>
+            </div>
+            <div class="small text-muted mb-1">{{ u.email }}</div>
+            <div class="small text-muted tabular-nums">{{ (u.created_at or '')|replace('T', ' ') }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center py-4 text-muted d-none" id="noUserMatch">
+        No users match your search.
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        No registered users yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/users.js') }}"></script>
+{% endblock %}

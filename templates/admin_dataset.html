@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>DATASET MANAGEMENT</span>
+      <h2 class="mt-2 mb-1">Upload &amp; Inspect Clinical Dataset</h2>
+      <p class="mb-0">Validate schema, inspect data quality, and preview training cohorts.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel h-100">
+        <h5 class="fw-bold mb-3">Upload Training CSV</h5>
+        <form method="post" enctype="multipart/form-data" id="datasetUploadForm">
+          <label for="csvFileInput" class="drop-zone w-100 text-center d-block mb-3" id="dropZone">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <div class="fw-semibold text-dark small">Click to browse or drop CSV here</div>
+            <div class="text-muted small mt-1" id="fileMeta">Max 10 MB · .csv only</div>
+            <input class="d-none" id="csvFileInput" type="file" name="file" accept=".csv" required>
+          </label>
+
+          <button type="submit" class="btn btn-primary w-100 py-2.5" id="uploadDatasetBtn">
+            <span class="btn-label">Upload Dataset</span>
+            <span class="btn-spinner d-none">
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Uploading &amp; Validating...
+            </span>
+          </button>
+        </form>
+        <hr class="my-3 border-secondary-subtle">
+        <small class="text-muted d-block">Required: all feature columns + <code>risk_level</code></small>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      {% if info %}
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="metric">
+              <span>Rows</span>
+              <b class="tabular-nums">{{ "{:,}".format(info.rows|int) }}</b>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric">
+              <span>Columns</span>
+              <b class="tabular-nums">{{ "{:,}".format(info.cols|int) }}</b>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric">
+              <span>Missing</span>
+              <b class="tabular-nums {{ 'text-success' if info.missing == 0 else 'text-warning' }}">{{ "{:,}".format(info.missing|int) }}</b>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric">
+              <span>Duplicates</span>
+              <b class="tabular-nums {{ 'text-success' if info.duplicates == 0 else 'text-warning' }}">{{ "{:,}".format(info.duplicates|int) }}</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">{{ info.name }}</h5>
+            <span class="badge bg-light text-secondary border tabular-nums">Showing first 10 of {{ "{:,}".format(info.rows|int) }} rows</span>
+          </div>
+          <div class="table-responsive preview-table">
+            {{ info.preview|safe }}
+          </div>
+        </div>
+      {% else %}
+        <div class="panel text-center py-5">
+          <p class="text-muted mb-0">No active dataset loaded. Upload a valid clinical CSV to begin.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>
+{% endblock %}

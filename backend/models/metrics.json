@@ -1,0 +1,62 @@
+{
+  "results": {
+    "Logistic Regression": {
+      "accuracy": 75.2,
+      "precision": 75.35,
+      "recall": 75.2,
+      "f1": 75.04
+    },
+    "Decision Tree": {
+      "accuracy": 83.4,
+      "precision": 83.66,
+      "recall": 83.4,
+      "f1": 83.21
+    },
+    "SVM": {
+      "accuracy": 83.05,
+      "precision": 83.12,
+      "recall": 83.05,
+      "f1": 83.04
+    },
+    "Gradient Boosting (Proposed)": {
+      "accuracy": 95.65,
+      "precision": 95.92,
+      "recall": 95.65,
+      "f1": 95.63
+    },
+    "Random Forest": {
+      "accuracy": 92.9,
+      "precision": 92.99,
+      "recall": 92.9,
+      "f1": 92.9
+    }
+  },
+  "best_model": "Gradient Boosting (Proposed)",
+  "confusion_matrix": [
+    [
+      374,
+      22,
+      0
+    ],
+    [
+      5,
+      1036,
+      0
+    ],
+    [
+      0,
+      60,
+      503
+    ]
+  ],
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "rows": 10000,
+  "train_rows": 8000,
+  "test_rows": 2000,
+  "total_features": 13,
+  "trained_at": "2026-12-15 15:29:39"
+}

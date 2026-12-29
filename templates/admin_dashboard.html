@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-head mb-4">
+    <div>
+      <span>ADMIN CONTROL CENTER</span>
+      <h2 class="mt-2 mb-1">Clinical Risk CDSS Dashboard</h2>
+      <p class="mb-0">Manage the full machine-learning workflow.</p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="metric">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span>Dataset Rows</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </span>
+        </div>
+        <b class="tabular-nums">{{ "{:,}".format(rows|int) if rows is not none else "0" }}</b>
+        <small class="text-muted d-block mt-1">Synthetic Cohort</small>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="metric">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span>Columns</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </span>
+        </div>
+        <b class="tabular-nums">{{ "{:,}".format(cols|int) if cols is not none else "0" }}</b>
+        <small class="text-muted d-block mt-1">Clinical Features</small>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="metric">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span>Registered Users</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+        </div>
+        <b class="tabular-nums">{{ "{:,}".format(users|int) if users is not none else "0" }}</b>
+        <small class="text-muted d-block mt-1">Active Accounts</small>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="metric">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span>Predictions</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
+        </div>
+        <b class="tabular-nums">{{ "{:,}".format(preds|int) if preds is not none else "0" }}</b>
+        <small class="text-muted d-block mt-1">Total Scored</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-stretch">
+    <div class="col-lg-7">
+      <div class="panel h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">ML Workflow</h5>
+            <span class="badge bg-light text-secondary border">4 Stages</span>
+          </div>
+          <div class="workflow-grid">
+            <a class="workflow-step" href="{{ url_for('admin_dataset') }}">
+              <span class="workflow-dot {{ 'done' if rows else '' }}"></span>
+              <span>1. Dataset</span>
+            </a>
+            <span class="workflow-chevron d-none d-md-inline-flex" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <a class="workflow-step" href="{{ url_for('admin_preprocess') }}">
+              <span class="workflow-dot {{ 'done' if rows else '' }}"></span>
+              <span>2. Preprocess</span>
+            </a>
+            <span class="workflow-chevron d-none d-md-inline-flex" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <a class="workflow-step" href="{{ url_for('admin_features') }}">
+              <span class="workflow-dot {{ 'done' if rows else '' }}"></span>
+              <span>3. Features</span>
+            </a>
+            <span class="workflow-chevron d-none d-md-inline-flex" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <a class="workflow-step" href="{{ url_for('admin_train') }}">
+              <span class="workflow-dot {{ 'done' if metrics else '' }}"></span>
+              <span>4. Train</span>
+            </a>
+          </div>
+        </div>
+        <p class="text-muted small mb-0 mt-3">Select any stage above to inspect data, run preprocessing, or compare trained models.</p>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="panel h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Active Dataset</h5>
+            {% if dataset %}
+              <span class="badge risk-low">Active</span>
+            {% else %}
+              <span class="badge risk-high">Missing</span>
+            {% endif %}
+          </div>
+          {% if dataset %}
+            <p class="mb-1 fw-bold text-dark">{{ dataset }}</p>
+            <small class="text-muted tabular-nums">{{ "{:,}".format(rows|int) }} rows × {{ "{:,}".format(cols|int) }} columns</small>
+          {% else %}
+            <p class="mb-1 text-muted">No dataset loaded yet.</p>
+          {% endif %}
+          <hr class="my-3 border-secondary-subtle">
+          {% if metrics %}
+            <p class="mb-1">Best model: <b>{{ metrics.best_model }}</b></p>
+            <small class="text-muted tabular-nums">Trained {{ metrics.trained_at }}</small>
+          {% else %}
+            <p class="mb-1 text-muted">No models trained yet.</p>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <a href="{{ url_for('admin_dataset') }}" class="btn btn-sm btn-outline-hero px-3">Manage Dataset</a>
+          <a href="{{ url_for('admin_train') }}" class="btn btn-sm btn-primary px-3">View Models</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
